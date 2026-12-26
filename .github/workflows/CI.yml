@@ -34,7 +34,9 @@ jobs:
           python-version: '3.10'
       - name: Install Python noise package
         run: |
-          pip3 install noise
+          # Match the separate Float32 multiply and add operations in Julia.
+          CFLAGS="-ffp-contract=off" python -m pip install --no-binary=noise noise==1.2.2
+          echo "PYTHON=$(command -v python)" >> "$GITHUB_ENV"
       - uses: julia-actions/setup-julia@v3
         with:
           version: ${{ matrix.version }}
