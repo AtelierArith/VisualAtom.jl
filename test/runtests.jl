@@ -89,3 +89,14 @@ end
         @test PNGFiles.load(file) == expected
     end
 end
+
+@testset "generate_instances creates the category directory" begin
+    config = VisualAtom.Config(joinpath(@__DIR__, "ref_files", "config.toml"))
+    mktempdir() do dir
+        root = joinpath(dir, "out")
+        VisualAtom.generate_instances(config; save_root=root, category_id=7, num_instances=1)
+        file = only(readdir(joinpath(root, "00007"); join=true))
+        @test endswith(file, ".png")
+        @test size(PNGFiles.load(file)) == (config.image_size, config.image_size)
+    end
+end
