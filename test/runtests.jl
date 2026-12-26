@@ -3,6 +3,7 @@ using Test
 using StableRNGs
 using PyCall
 using VisualAtom
+import PNGFiles
 
 # \lesssim<tab>
 ≲(x, y) = (x < y) | (x ≈ y)
@@ -74,4 +75,28 @@ end
     @test typeof(VisualAtom.uniform(-1.0, 1.0)) == Float64
     @test typeof(VisualAtom.uniform(-1.0f0, 1.0)) == Float64
     @test typeof(VisualAtom.uniform(-1, 1)) == Float64
+end
+
+@testset "save_images writes a lossless PNG" begin
+    config = VisualAtom.Config(joinpath(@__DIR__, "ref_files", "config.toml"))
+    atom = VisualAtom.Atom(StableRNG(123), config)
+    expected = zeros(VisualAtom.RGB{VisualAtom.N0f8}, 96, 128)
+    VisualAtom.render!(StableRNG(42), atom, expected)
+    mktempdir() do dir
+        VisualAtom.save_images(StableRNG(42), atom; save_dir=dir, num_instances=1, H=96, W=128)
+        file = only(readdir(dir; join=true))
+        @test endswith(file, ".png")
+        @test PNGFiles.load(file) == expected
+    end
+end
+
+@testset "generate_instances creates the category directory" begin
+    config = VisualAtom.Config(joinpath(@__DIR__, "ref_files", "config.toml"))
+    mktempdir() do dir
+        root = joinpath(dir, "out")
+        VisualAtom.generate_instances(config; save_root=root, category_id=7, num_instances=1)
+        file = only(readdir(joinpath(root, "00007"); join=true))
+        @test endswith(file, ".png")
+        @test size(PNGFiles.load(file)) == (config.image_size, config.image_size)
+    end
 end

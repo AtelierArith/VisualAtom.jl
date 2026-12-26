@@ -108,6 +108,7 @@ function save_images(
     H::Int,
     W::Int,
 )
+    mkpath(save_dir)
     canvas = zeros(RGB{N0f8}, H, W)
     for instance_id in 0:(num_instances-1)
         render!(rng, atom, canvas)
